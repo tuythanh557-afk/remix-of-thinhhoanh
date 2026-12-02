@@ -1,0 +1,224 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Toaster } from "@/components/ui/sonner";
+import { toast } from "sonner";
+import { FIELDS, cleanData, type CharData, type Season } from "@/lib/characters";
+import type { Json } from "@/integrations/supabase/types";
+
+export const Route = createFileRoute("/_authenticated/quan-tri")({
+  head: () => ({
+    meta: [
+      { title: "Quản trị nhân vật – Thịnh Gia" },
+      { name: "description", content: "Thêm, sửa, xoá nhân vật Thịnh Gia." },
+      { property: "og:title", content: "Quản trị nhân vật – Thịnh Gia" },
+      { property: "og:description", content: "Thêm, sửa, xoá nhân vật Thịnh Gia." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: AdminPage,
+});
+
+type Row = { id: string; season: number; sort: number; data: CharData };
+
+function useIsAdmin() {
+  return useQuery({
+    queryKey: ["is-admin"],
+    queryFn: async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return false;
+      const { data } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id).eq("role", "admin");
+      return (data?.length ?? 0) > 0;
+    },
+  });
+}
+
+function AdminPage() {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const admin = useIsAdmin();
+  const [season, setSeason] = useState<Season>(1);
+  const [q, setQ] = useState("");
+  const [edit, setEdit] = useState<{ id: string | null; data: CharData } | null>(null);
+
+  const rows = useQuery({
+    queryKey: ["characters", season],
+    enabled: admin.data === true,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("characters").select("*").eq("season", season).order("sort");
+      if (error) throw error;
+      return (data ?? []) as unknown as Row[];
+    },
+  });
+
+  const refresh = () => qc.invalidateQueries({ queryKey: ["characters", season] });
+
+  const save = useMutation({
+    mutationFn: async (e: { id: string | null; data: CharData }) => {
+      const data = cleanData(e.data) as NonNullable<Json>;
+      if (e.id) {
+        const { error } = await supabase.from("characters").update({ data, updated_at: new Date().toISOString() }).eq("id", e.id);
+        if (error) throw error;
+      } else {
+        const max = Math.max(0, ...(rows.data ?? []).map((r) => r.sort));
+        const { error } = await supabase.from("characters").insert({ season, sort: max + 1, data });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => { toast.success("Đã lưu"); setEdit(null); refresh(); },
+    onError: () => toast.error("Không lưu được, hãy thử lại."),
+  });
+
+  const del = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("characters").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Đã xoá"); refresh(); },
+    onError: () => toast.error("Không xoá được."),
+  });
+
+  const importOriginal = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/nhan-vat-goc.json");
+      const all = (await res.json()) as Record<string, CharData[]>;
+      const list = all[String(season)] ?? [];
+      const { error } = await supabase.from("characters").insert(list.map((data, i) => ({ season, sort: i + 1, data: data as NonNullable<Json> })));
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Đã nạp danh sách gốc"); refresh(); },
+    onError: () => toast.error("Không nạp được danh sách gốc."),
+  });
+
+  async function signOut() {
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
+
+  if (admin.isPending) return <p className="p-8 text-muted-foreground">Đang tải…</p>;
+  if (!admin.data)
+    return (
+      <div className="mx-auto max-w-md p-8 text-center">
+        <h1 className="text-xl font-semibold">Tài khoản này chưa có quyền quản trị</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Chỉ quản trị viên mới sửa được nhân vật.</p>
+        <div className="mt-4 flex justify-center gap-2">
+          <Button variant="outline" onClick={signOut}>Đăng xuất</Button>
+          <Button asChild><Link to="/">Về trang chính</Link></Button>
+        </div>
+      </div>
+    );
+
+  const list = (rows.data ?? []).filter((r) =>
+    !q || JSON.stringify(r.data).toLocaleLowerCase("vi").includes(q.toLocaleLowerCase("vi")),
+  );
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Toaster />
+      <header className="border-b bg-card">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+          <h1 className="text-xl font-semibold text-primary">盛家 · Quản trị nhân vật</h1>
+          <div className="flex gap-2">
+            <Button variant="outline" asChild><Link to="/">Xem trang chính</Link></Button>
+            <Button variant="ghost" onClick={signOut}>Đăng xuất</Button>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
+        <div className="flex flex-wrap items-center gap-2">
+          {([1, 2] as Season[]).map((s) => (
+            <Button key={s} variant={season === s ? "default" : "outline"} onClick={() => setSeason(s)}>
+              Mùa {s} · Thế Điển {s === 1 ? 7 : 8}
+            </Button>
+          ))}
+          <Input className="max-w-xs" placeholder="Tìm tên, vị trí…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Button className="ml-auto" onClick={() => setEdit({ id: null, data: {} })}>+ Thêm nhân vật</Button>
+        </div>
+
+        {rows.isPending ? (
+          <p className="text-muted-foreground">Đang tải…</p>
+        ) : rows.data && rows.data.length === 0 ? (
+          <div className="rounded-xl border bg-card p-6 text-center">
+            <p>Mùa {season} chưa có nhân vật nào được lưu, trang chính đang hiện danh sách gốc từ file.</p>
+            <Button className="mt-3" onClick={() => importOriginal.mutate()} disabled={importOriginal.isPending}>
+              Nạp danh sách gốc để bắt đầu sửa
+            </Button>
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border bg-card">
+            <table className="w-full text-sm">
+              <thead className="bg-muted text-left">
+                <tr>
+                  <th className="p-2">Tên OC</th><th className="p-2">Người đảm nhận</th><th className="p-2">Vị trí</th>
+                  <th className="p-2">{season === 1 ? "Viện" : "Phòng"}</th><th className="p-2" />
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((r) => (
+                  <tr key={r.id} className="border-t">
+                    <td className="p-2 font-medium">{r.data["oc"] ?? (r.data["v"] ? "(Vị trí trống)" : "—")}</td>
+                    <td className="p-2">{r.data["who"] ?? ""}</td>
+                    <td className="p-2">{r.data["pos"] ?? ""}</td>
+                    <td className="p-2">{r.data[season === 1 ? "vien" : "ph"] ?? ""}</td>
+                    <td className="whitespace-nowrap p-2 text-right">
+                      <Button size="sm" variant="outline" onClick={() => setEdit({ id: r.id, data: { ...r.data } })}>Sửa</Button>{" "}
+                      <Button size="sm" variant="ghost" className="text-destructive"
+                        onClick={() => { if (confirm(`Xoá ${r.data["oc"] ?? "nhân vật này"}?`)) del.mutate(r.id); }}>Xoá</Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </main>
+
+      <Dialog open={!!edit} onOpenChange={(o) => !o && setEdit(null)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader><DialogTitle>{edit?.id ? "Sửa nhân vật" : "Thêm nhân vật"} · Mùa {season}</DialogTitle></DialogHeader>
+          {edit && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {FIELDS[season].map((f) => (
+                <div key={f.key} className={f.long ? "space-y-1 sm:col-span-2" : "space-y-1"}>
+                  <Label htmlFor={`f-${f.key}`}>{f.label}</Label>
+                  {f.long ? (
+                    <Textarea id={`f-${f.key}`} value={String(edit.data[f.key] ?? "")}
+                      onChange={(e) => setEdit({ ...edit, data: { ...edit.data, [f.key]: e.target.value } })} />
+                  ) : (
+                    <Input id={`f-${f.key}`} value={String(edit.data[f.key] ?? "")}
+                      onChange={(e) => setEdit({ ...edit, data: { ...edit.data, [f.key]: e.target.value } })} />
+                  )}
+                </div>
+              ))}
+              {season === 2 && (
+                <label className="flex items-center gap-2 text-sm sm:col-span-2">
+                  <Checkbox checked={!!edit.data["v"]}
+                    onCheckedChange={(c) => {
+                      const { v: _v, ...rest } = edit.data;
+                      setEdit({ ...edit, data: c ? { ...rest, v: 1 } : rest });
+                    }} />
+                  Vị trí trống (chưa có người nhận)
+                </label>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEdit(null)}>Huỷ</Button>
+            <Button onClick={() => edit && save.mutate(edit)} disabled={save.isPending}>Lưu</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Thịnh Gia site
+- The public site is the uploaded static page public/thinh-gia.html shown in an iframe from /; edit that file, not React, for site content. Why: preserves the user's original design.
+- Character lists come from public.characters (season 1/2, jsonb data) via a sync XHR loader in the page head; empty season falls back to embedded data. Why: lets admins edit without rewriting the page's scripts.
+- Admin is /quan-tri under _authenticated; role in user_roles, first signup auto-admin via trigger. Why: no seeded admin email.

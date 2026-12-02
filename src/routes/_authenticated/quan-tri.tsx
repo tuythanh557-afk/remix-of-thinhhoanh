@@ -17,6 +17,7 @@ import { GalleryEditor } from "@/components/admin/GalleryEditor";
 import { TextEditor } from "@/components/admin/TextEditor";
 import { PasswordDialog } from "@/components/admin/PasswordDialog";
 import { ExtrasEditor } from "@/components/admin/ExtrasEditor";
+import { BackupPanel } from "@/components/admin/BackupPanel";
 import { EXTRAS_KEY, loadExtras, saveExtras } from "@/components/admin/extras";
 import { applyPerson, readPerson, EMPTY_PERSON, EXAM_OPTIONS, PAID, type PersonExtras } from "@/lib/extras";
 
@@ -68,7 +69,7 @@ function AdminPage() {
   const admin = useIsAdmin(user.id);
   const [season, setSeason] = useState<Season>(1);
   const [q, setQ] = useState("");
-  const [section, setSection] = useState<"nv" | "bang" | "cay" | "anh" | "chu">("nv");
+  const [section, setSection] = useState<"nv" | "bang" | "cay" | "anh" | "chu" | "luu">("nv");
   const [pwOpen, setPwOpen] = useState(false);
   const [edit, setEdit] = useState<Edit | null>(null);
   const extras = useQuery({ queryKey: EXTRAS_KEY, staleTime: 30_000, queryFn: loadExtras });
@@ -186,12 +187,13 @@ function AdminPage() {
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
         <nav className="flex flex-wrap gap-2 border-b pb-3" aria-label="Mục quản trị">
-          {([["nv", "Tộc nhân theo mùa"], ["bang", "Khoa cử · Tài chính · Kinh thương"], ["cay", "Cây gia phả & ảnh"], ["anh", "Hình ảnh trong các tab"], ["chu", "Chữ trên trang"]] as const).map(([k, l]) => (
+          {([["nv", "Tộc nhân theo mùa"], ["bang", "Khoa cử · Tài chính · Kinh thương"], ["cay", "Cây gia phả & ảnh"], ["anh", "Hình ảnh trong các tab"], ["chu", "Chữ trên trang"], ["luu", "Sao lưu"]] as const).map(([k, l]) => (
             <Button key={k} variant={section === k ? "default" : "ghost"} onClick={() => setSection(k)}>{l}</Button>
           ))}
         </nav>
         {section === "cay" && <TreeEditor />}
         {section === "bang" && <ExtrasEditor />}
+        {section === "luu" && <BackupPanel />}
         {section === "chu" && <TextEditor />}
         {section === "anh" && <GalleryEditor />}
         {section === "nv" && (<>

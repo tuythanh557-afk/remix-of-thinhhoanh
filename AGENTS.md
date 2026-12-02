@@ -31,8 +31,8 @@ use the editor.
 
 ## Thịnh Gia site
 - The public site is the uploaded static page public/thinh-gia.html shown in an iframe from /; edit that file, not React, for site content. Why: preserves the user's original design.
-- Character lists come from public.characters (season 1/2, jsonb data) via a sync XHR loader in the page head; empty season falls back to embedded data. Why: lets admins edit without rewriting the page's scripts.
-- Admin is /quan-tri under _authenticated; role in user_roles, first signup auto-admin via trigger. Why: no seeded admin email.
+- Character lists and site_content overrides load via a single same-origin sync XHR in public/thinh-gia.html's head to /api/public/site-data (which reads public.characters and public.site_content with the publishable client and no-store caching); empty season falls back to embedded data. Why: stays linked across remixes without hardcoding backend URLs or rewriting page scripts.
+- Admin is /quan-tri under _authenticated; admin role lives in public.user_roles for the owner account, public signups are disabled in auth config, and /auth renders login only. Why: owner requested exclusive admin access with no self-signup.
 - Family tree model and page-text overrides live in public.site_content (keys "tree", "texts"); the page head loader puts them on window.__TGC, the tree script uses it instead of its embedded model and the text script merges "texts" into its replacement dictionary. public/cay-goc.json is the original tree for first import. Why: reuses the page's own renderer and edit hooks (__tgEdit/__tgCollect).
 - Member photos go in private bucket anh-thanh-vien and are stored on tree nodes as 10-year signed URLs. Why: workspace blocks public buckets.
 - Email signups auto-confirm. Why: owner asked for no email verification.

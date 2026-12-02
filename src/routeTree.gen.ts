@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedQuanTriRouteImport } from './routes/_authenticated/quan-tri'
+import { Route as ApiPublicSiteDataRouteImport } from './routes/api/public/site-data'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,16 +34,23 @@ const AuthenticatedQuanTriRoute = AuthenticatedQuanTriRouteImport.update({
   path: '/quan-tri',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicSiteDataRoute = ApiPublicSiteDataRouteImport.update({
+  id: '/api/public/site-data',
+  path: '/api/public/site-data',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/quan-tri': typeof AuthenticatedQuanTriRoute
+  '/api/public/site-data': typeof ApiPublicSiteDataRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/quan-tri': typeof AuthenticatedQuanTriRoute
+  '/api/public/site-data': typeof ApiPublicSiteDataRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -50,20 +58,27 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/quan-tri': typeof AuthenticatedQuanTriRoute
+  '/api/public/site-data': typeof ApiPublicSiteDataRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/quan-tri'
+  fullPaths: '/' | '/auth' | '/quan-tri' | '/api/public/site-data'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/quan-tri'
+  to: '/' | '/auth' | '/quan-tri' | '/api/public/site-data'
   id:
-    '__root__' | '/' | '/_authenticated' | '/auth' | '/_authenticated/quan-tri'
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/quan-tri'
+    | '/api/public/site-data'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicSiteDataRoute: typeof ApiPublicSiteDataRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -96,6 +111,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedQuanTriRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/site-data': {
+      id: '/api/public/site-data'
+      path: '/api/public/site-data'
+      fullPath: '/api/public/site-data'
+      preLoaderRoute: typeof ApiPublicSiteDataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -114,6 +136,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicSiteDataRoute: ApiPublicSiteDataRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -157,7 +157,9 @@ function AdminPage() {
             </Button>
           ))}
           <Input className="max-w-xs" placeholder="Tìm tên, vị trí…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <Button className="ml-auto" onClick={() => setEdit({ id: null, data: {} })}>+ Thêm nhân vật</Button>
+          {(rows.data?.length ?? 0) > 0 && (
+            <Button className="ml-auto" onClick={() => setEdit({ id: null, data: {} })}>+ Thêm nhân vật</Button>
+          )}
         </div>
 
         {rows.isPending ? (

@@ -33,3 +33,6 @@ use the editor.
 - The public site is the uploaded static page public/thinh-gia.html shown in an iframe from /; edit that file, not React, for site content. Why: preserves the user's original design.
 - Character lists come from public.characters (season 1/2, jsonb data) via a sync XHR loader in the page head; empty season falls back to embedded data. Why: lets admins edit without rewriting the page's scripts.
 - Admin is /quan-tri under _authenticated; role in user_roles, first signup auto-admin via trigger. Why: no seeded admin email.
+- Family tree model and page-text overrides live in public.site_content (keys "tree", "texts"); the page head loader puts them on window.__TGC, the tree script uses it instead of its embedded model and the text script merges "texts" into its replacement dictionary. public/cay-goc.json is the original tree for first import. Why: reuses the page's own renderer and edit hooks (__tgEdit/__tgCollect).
+- Member photos go in private bucket anh-thanh-vien and are stored on tree nodes as 10-year signed URLs. Why: workspace blocks public buckets.
+- Email signups auto-confirm. Why: owner asked for no email verification.

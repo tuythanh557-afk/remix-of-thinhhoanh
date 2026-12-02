@@ -12,6 +12,9 @@ import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { FIELDS, cleanData, type CharData, type Season } from "@/lib/characters";
 import type { Json } from "@/integrations/supabase/types";
+import { TreeEditor } from "@/components/admin/TreeEditor";
+import { TextEditor } from "@/components/admin/TextEditor";
+import { PasswordDialog } from "@/components/admin/PasswordDialog";
 
 export const Route = createFileRoute("/_authenticated/quan-tri")({
   head: () => ({
@@ -48,6 +51,8 @@ function AdminPage() {
   const admin = useIsAdmin();
   const [season, setSeason] = useState<Season>(1);
   const [q, setQ] = useState("");
+  const [section, setSection] = useState<"nv" | "cay" | "chu">("nv");
+  const [pwOpen, setPwOpen] = useState(false);
   const [edit, setEdit] = useState<{ id: string | null; data: CharData } | null>(null);
 
   const rows = useQuery({
@@ -128,14 +133,23 @@ function AdminPage() {
       <Toaster />
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-          <h1 className="text-xl font-semibold text-primary">盛家 · Quản trị nhân vật</h1>
-          <div className="flex gap-2">
+          <h1 className="text-xl font-semibold text-primary">盛家 · Quản trị</h1>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setPwOpen(true)}>Đổi mật khẩu</Button>
             <Button variant="outline" asChild><Link to="/">Xem trang chính</Link></Button>
             <Button variant="ghost" onClick={signOut}>Đăng xuất</Button>
           </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
+        <nav className="flex flex-wrap gap-2 border-b pb-3" aria-label="Mục quản trị">
+          {([["nv", "Tộc nhân theo mùa"], ["cay", "Cây gia phả & ảnh"], ["chu", "Chữ trên trang"]] as const).map(([k, l]) => (
+            <Button key={k} variant={section === k ? "default" : "ghost"} onClick={() => setSection(k)}>{l}</Button>
+          ))}
+        </nav>
+        {section === "cay" && <TreeEditor />}
+        {section === "chu" && <TextEditor />}
+        {section === "nv" && (<>
         <div className="flex flex-wrap items-center gap-2">
           {([1, 2] as Season[]).map((s) => (
             <Button key={s} variant={season === s ? "default" : "outline"} onClick={() => setSeason(s)}>
@@ -182,7 +196,9 @@ function AdminPage() {
             </table>
           </div>
         )}
+        </>)}
       </main>
+      <PasswordDialog open={pwOpen} onOpenChange={setPwOpen} />
 
       <Dialog open={!!edit} onOpenChange={(o) => !o && setEdit(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">

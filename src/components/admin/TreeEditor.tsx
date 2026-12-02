@@ -121,6 +121,10 @@ export function TreeEditor() {
     if (!node.name) { toast.error("Hãy nhập tên."); return; }
     node.partners = node.partners.filter((p) => p.name.trim()).map((p) => ({ ...p, name: p.name.trim() }));
     if (!node.photo) { delete node.photo; delete node.photoPath; }
+    for (const k of ["pos", "info"] as const) {
+      const v = node[k]?.trim();
+      if (v) node[k] = v; else delete node[k];
+    }
     try {
       const r = saveNode(model.root, node, edit.parentId);
       if (edit.oldPhotoPath && edit.oldPhotoPath !== node.photoPath) void removePhotos([edit.oldPhotoPath]);
@@ -155,7 +159,7 @@ export function TreeEditor() {
               <div className="min-w-0">
                 <div className="truncate font-medium">{n.name}</div>
                 <div className="truncate text-xs text-muted-foreground">
-                  {n.generation ? `Đời ${n.generation}` : ""}{n.partners.length ? ` · ${n.partners.map((p) => p.name).join(", ")}` : ""}
+                  {n.generation ? `Đời ${n.generation}` : ""}{n.pos ? ` · ${n.pos}` : ""}{n.partners.length ? ` · ${n.partners.map((p) => p.name).join(", ")}` : ""}
                 </div>
               </div>
             </div>
@@ -198,6 +202,12 @@ export function TreeEditor() {
                     setEdit({ ...edit, node: Number.isFinite(v) ? { ...rest, generation: v } : (rest as TreeNode) });
                   }} /></div>
               </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1"><Label htmlFor="t-pos">Vị trí (hiện trên thẻ)</Label>
+                  <Input id="t-pos" placeholder="Ví dụ: Tam Cô Nương" value={edit.node.pos ?? ""} onChange={(e) => setEdit({ ...edit, node: { ...edit.node, pos: e.target.value } })} /></div>
+                <div className="space-y-1"><Label htmlFor="t-info">Chức vụ</Label>
+                  <Input id="t-info" placeholder="Ví dụ: Hàn Lâm Viện Học Sĩ" value={edit.node.info ?? ""} onChange={(e) => setEdit({ ...edit, node: { ...edit.node, info: e.target.value } })} /></div>
+              </div>
               {!isRoot && (
                 <div className="space-y-1"><Label htmlFor="t-parent">Cha / thuộc nhánh của</Label>
                   <select id="t-parent" className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={edit.parentId ?? ""}
@@ -233,7 +243,7 @@ export function TreeEditor() {
               </div>
               <div className="space-y-1"><Label htmlFor="t-note">Ghi chú</Label>
                 <Textarea id="t-note" value={edit.node.note ?? ""} onChange={(e) => setEdit({ ...edit, node: { ...edit.node, note: e.target.value } })} /></div>
-              <p className="text-xs text-muted-foreground">Hồ sơ chi tiết (vị trí, tuổi, chức vụ…) lấy theo nhân vật cùng tên OC ở tab Nhân vật.</p>
+              <p className="text-xs text-muted-foreground">Nếu người này có trong danh sách tộc nhân (cùng tên OC) thì vị trí, chức vụ, tuổi… lấy theo danh sách đó; hai ô Vị trí và Chức vụ ở đây dùng cho người chưa có trong danh sách.</p>
             </div>
           )}
           <DialogFooter>

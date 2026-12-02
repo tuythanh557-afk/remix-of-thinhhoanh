@@ -30,11 +30,11 @@ export function buildSheets(b: Backup): Sheet[] {
   if (b.tree?.root)
     walk(b.tree.root, (n, _d, p) =>
       tree.push([
-        n.name, str(n.generation), p?.name ?? "", n.partners.map((x) => `${x.name} (Mùa ${x.season})`).join("; "),
+        n.name, str(n.generation), p?.name ?? "", n.pos ?? "", n.info ?? "", n.partners.map((x) => `${x.name} (Mùa ${x.season})`).join("; "),
         n.seasons.map((x) => `Mùa ${x}`).join(", "), n.note ?? "", n.photo ?? "",
       ]),
     );
-  out.push({ name: "Gia phả", header: ["Tên", "Đời", "Cha / thuộc nhánh của", "Phối ngẫu", "Xuất hiện ở", "Ghi chú", "Ảnh"], rows: tree });
+  out.push({ name: "Gia phả", header: ["Tên", "Đời", "Cha / thuộc nhánh của", "Vị trí", "Chức vụ", "Phối ngẫu", "Xuất hiện ở", "Ghi chú", "Ảnh"], rows: tree });
   for (const s of [1, 2] as Season[]) {
     const sx = b.extra[String(s)] ?? {};
     for (const t of tables(s)) {

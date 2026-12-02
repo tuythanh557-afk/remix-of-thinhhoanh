@@ -7,6 +7,10 @@ export type TreeNode = {
   partners: Partner[];
   children: TreeNode[];
   profiles?: unknown[];
+  /** Title shown on the tree card when no character row with the same OC name supplies one. */
+  pos?: string;
+  /** Official post, shown in the profile popup under the same rule. */
+  info?: string;
   note?: string;
   photo?: string;
   photoPath?: string;

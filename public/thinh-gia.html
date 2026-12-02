@@ -954,7 +954,7 @@ var why='Xếp theo sơ đồ gốc Mùa 2; cha được xác định nhờ phò
 var quang=mk('Thịnh Nguyên Quang',5,['Lữ Vân Uyển']),thoi=mk('Thịnh Nguyên Thời',5,['Thẩm Ngạn Tích']);
 ['Thịnh Thanh Giản','Thịnh Vân Kiều','Thịnh Thanh Duật','Thịnh Vân Doanh'].forEach(function(n){if(pool[n]){pool[n].note=why+'Nhị phòng).';quang.children.push(pool[n])}});
 ['Thịnh Vân Niên Loan','Thịnh Thanh Luân'].forEach(function(n){if(pool[n]){pool[n].note=why+'Tam phòng).';thoi.children.push(pool[n])}});
-var b=mk('Thịnh Vân Thời Nghi',6,[]);b.id+='@Thời';b.note='Tam cô nương, con của Thịnh Nguyên Thời (Tam phòng).';thoi.children.push(b);
+var b=mk('Thịnh Vân Thời Nghi',6,[]);b.id+='@Thời';b.pos='Tam Cô Nương';b.note='Con của Thịnh Nguyên Thời (Tam phòng).';thoi.children.push(b);
 var f;if(f=find(R,'Thịnh Hoằng'))f.children.push(quang);
 if(f=find(R,'Thịnh Nguyên Tâm')){f.partners.push({name:'Chương Hoa',season:2});f.children.push(thoi,mk('Thịnh Minh Huyền',5,[]))}
 if(f=find(R,'Thịnh Tuyên')){f.partners.push({name:'Hoàng Hồng',season:2});f.children.push(mk('Thịnh Nguyên Phong',5,['Trương Uyển']))}
@@ -988,7 +988,7 @@ function show(n){lastFocus=document.activeElement;mt.textContent=n.name;mb.repla
 function row(k,v){if(!v)return;var r=el('div','tg-row');r.appendChild(el('span','tg-k',k));r.appendChild(el('span','tg-v',v));mb.appendChild(r)}
 function par(root,id){for(var c of root.children){if(c.id===id)return root;var f=par(c,id);if(f)return f}return null}
 var parent=par(model.root,n.id);
-row('Thế hệ',n.generation?'Đời '+n.generation:'');if(parent)row(adopted(n)?'Nghĩa phụ':'Cha',parent.name);
+row('Thế hệ',n.generation?'Đời '+n.generation:'');if(!n.profiles.length){row('Vị trí',n.pos);row('Chức vụ',n.info)}if(parent)row(adopted(n)?'Nghĩa phụ':'Cha',parent.name);
 row('Phối ngẫu',n.partners.map(function(p){return p.name+' (Mùa '+p.season+')'}).join('; '));
 row('Con',n.children.map(function(c){return c.name+(adopted(c)?' (nghĩa tử)':'')}).join('; '));row('Ghi chú',n.note);
 function profile(r,season){[['Vị trí','pos'],['Người đảm nhận','who'],['Tuổi','age'],['Chi hệ','chi'],['Phòng','ph'],['Viện','vien'],['Chức vụ','info'],['Nơi ngụ','home']].forEach(function(f){if(f[1]==='info'&&r.info==='Không')return;row(f[0],r[f[1]])});
@@ -1004,7 +1004,7 @@ function prow(p){var t=window.TG&&window.TG['m'+p.season];return(t&&t.N&&t.N.fin
 function card(n){var w=el('div','tg-node '+cc(n.generation)),b=el('button','tg-card'),r=LR(n);b.type='button';b.setAttribute('aria-label','Hồ sơ '+n.name);
 if(n._amb)b.appendChild(el('span','tg-tag','Chưa rõ cha'));
 b.appendChild(el('b','tg-name',n.name));
-if(r.pos)b.appendChild(el('span','tg-pos',r.pos));
+var ps=r.pos||n.pos;if(ps)b.appendChild(el('span','tg-pos',ps));
 if(n.seasons.length)b.appendChild(el('span','tg-foot','Mùa '+n.seasons.join(' & ')));
 b.onclick=function(){show(n)};w.appendChild(b);
 if(n.children.length){var t=el('button','tg-toggle');t.type='button';t.onclick=function(e){e.stopPropagation();if(collapsed.has(n.id))collapsed.delete(n.id);else collapsed.add(n.id);refresh()};w.appendChild(t)}

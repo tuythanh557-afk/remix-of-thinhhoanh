@@ -954,8 +954,7 @@ var why='Xếp theo sơ đồ gốc Mùa 2; cha được xác định nhờ phò
 var quang=mk('Thịnh Nguyên Quang',5,['Lữ Vân Uyển']),thoi=mk('Thịnh Nguyên Thời',5,['Thẩm Ngạn Tích']);
 ['Thịnh Thanh Giản','Thịnh Vân Kiều','Thịnh Thanh Duật','Thịnh Vân Doanh'].forEach(function(n){if(pool[n]){pool[n].note=why+'Nhị phòng).';quang.children.push(pool[n])}});
 ['Thịnh Vân Niên Loan','Thịnh Thanh Luân'].forEach(function(n){if(pool[n]){pool[n].note=why+'Tam phòng).';thoi.children.push(pool[n])}});
-var amb='Sơ đồ gốc Mùa 2 ghi người này dưới cả Thịnh Nguyên Quang và Thịnh Nguyên Thời; chưa xác định được cha, cần chủ web xác nhận.';
-var a=mk('Thịnh Vân Thời Nghi',6,[]),b=mk('Thịnh Vân Thời Nghi',6,[]);a.id+='@Quang';b.id+='@Thời';a.note=b.note=amb;a._amb=b._amb=1;quang.children.push(a);thoi.children.push(b);
+var b=mk('Thịnh Vân Thời Nghi',6,[]);b.id+='@Thời';b.note='Tam cô nương, con của Thịnh Nguyên Thời (Tam phòng).';thoi.children.push(b);
 var f;if(f=find(R,'Thịnh Hoằng'))f.children.push(quang);
 if(f=find(R,'Thịnh Nguyên Tâm')){f.partners.push({name:'Chương Hoa',season:2});f.children.push(thoi,mk('Thịnh Minh Huyền',5,[]))}
 if(f=find(R,'Thịnh Tuyên')){f.partners.push({name:'Hoàng Hồng',season:2});f.children.push(mk('Thịnh Nguyên Phong',5,['Trương Uyển']))}

@@ -19,6 +19,9 @@ import { PasswordDialog } from "@/components/admin/PasswordDialog";
 import { ExtrasEditor } from "@/components/admin/ExtrasEditor";
 import { BackupPanel } from "@/components/admin/BackupPanel";
 import { EXTRAS_KEY, loadExtras, saveExtras } from "@/components/admin/extras";
+import { loadContent, saveContent } from "@/components/admin/content";
+import { removePhotos } from "@/components/admin/photos";
+import { dropPerson, type TreeModel } from "@/lib/tree";
 import { applyPerson, readPerson, EMPTY_PERSON, EXAM_OPTIONS, PAID, type PersonExtras } from "@/lib/extras";
 
 export const Route = createFileRoute("/_authenticated/quan-tri")({
@@ -117,12 +120,28 @@ function AdminPage() {
   });
 
   const del = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("characters").delete().eq("id", id);
+    mutationFn: async (row: Row) => {
+      const { error } = await supabase.from("characters").delete().eq("id", row.id);
       if (error) throw error;
+      const oc = String(row.data["oc"] ?? "").trim();
+      if (!oc) return "Đã xoá";
+      // Someone still listed under the same name in the other season stays in the tree.
+      const other = await supabase.from("characters").select("id").neq("season", row.season).eq("data->>oc", oc).limit(1);
+      if (other.error) throw other.error;
+      if (other.data.length) return "Đã xoá khỏi danh sách (vẫn còn ở mùa kia nên giữ trong cây)";
+      const model = await loadContent<TreeModel>("tree");
+      if (!model?.root) return "Đã xoá";
+      const res = dropPerson(model.root, oc);
+      if (res.changed) {
+        await saveContent("tree", { ...model, root: res.root });
+        void removePhotos(res.removed.map((n) => n.photoPath));
+        await qc.invalidateQueries({ queryKey: ["content", "tree"] });
+      }
+      if (res.kept) return `Đã xoá khỏi danh sách. Trong cây còn ${res.kept} người thuộc nhánh dưới nên vẫn giữ tên này; muốn gỡ cả nhánh hãy xoá ở mục Cây gia phả.`;
+      return res.changed ? "Đã xoá khỏi danh sách và cây gia phả" : "Đã xoá";
     },
-    onSuccess: () => { toast.success("Đã xoá"); refresh(); },
-    onError: () => toast.error("Không xoá được."),
+    onSuccess: (msg) => { toast.success(msg); refresh(); },
+    onError: () => { toast.error("Không xoá được trọn vẹn, hãy kiểm tra lại danh sách và cây."); refresh(); },
   });
 
   const importOriginal = useMutation({
@@ -242,7 +261,7 @@ function AdminPage() {
                     <td className="whitespace-nowrap p-2 text-right">
                       <Button size="sm" variant="outline" onClick={() => openEdit(r.id, { ...r.data })}>Sửa</Button>{" "}
                       <Button size="sm" variant="ghost" className="text-destructive"
-                        onClick={() => { if (confirm(`Xoá ${r.data["oc"] ?? "nhân vật này"}?`)) del.mutate(r.id); }}>Xoá</Button>
+                        onClick={() => { if (confirm(`Xoá ${r.data["oc"] ?? "nhân vật này"} khỏi danh sách và cây gia phả?`)) del.mutate(r); }}>Xoá</Button>
                     </td>
                   </tr>
                 ))}

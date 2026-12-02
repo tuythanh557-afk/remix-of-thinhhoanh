@@ -77,3 +77,28 @@ export function saveNode(root: TreeNode, next: TreeNode, parentId: string | null
   parent.children.push({ ...next, children: [] });
   return r;
 }
+
+/**
+ * Removes a deleted member from the tree: as someone's partner, or as a person
+ * when nobody is below them. A person with descendants stays, so their branch is kept.
+ */
+export function dropPerson(root: TreeNode, name: string): { root: TreeNode; changed: boolean; removed: TreeNode[]; kept: number } {
+  const r = structuredClone(root);
+  const removed: TreeNode[] = [];
+  let changed = false;
+  let kept = 0;
+  const visit = (n: TreeNode) => {
+    const ps = n.partners.filter((p) => p.name !== name);
+    if (ps.length !== n.partners.length) { n.partners = ps; changed = true; }
+    n.children = n.children.filter((c) => {
+      if (c.name !== name) return true;
+      if (c.children.length) { kept = branchIds(c).size - 1; return true; }
+      removed.push(c);
+      changed = true;
+      return false;
+    });
+    n.children.forEach(visit);
+  };
+  visit(r);
+  return { root: r, changed, removed, kept };
+}

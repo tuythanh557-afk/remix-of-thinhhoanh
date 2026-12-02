@@ -16,6 +16,9 @@ import { TreeEditor } from "@/components/admin/TreeEditor";
 import { GalleryEditor } from "@/components/admin/GalleryEditor";
 import { TextEditor } from "@/components/admin/TextEditor";
 import { PasswordDialog } from "@/components/admin/PasswordDialog";
+import { ExtrasEditor } from "@/components/admin/ExtrasEditor";
+import { EXTRAS_KEY, loadExtras, saveExtras } from "@/components/admin/extras";
+import { applyPerson, readPerson, EMPTY_PERSON, EXAM_OPTIONS, PAID, type PersonExtras } from "@/lib/extras";
 
 export const Route = createFileRoute("/_authenticated/quan-tri")({
   head: () => ({
@@ -38,6 +41,13 @@ export const Route = createFileRoute("/_authenticated/quan-tri")({
 });
 
 type Row = { id: string; season: number; sort: number; data: CharData };
+type Edit = { id: string | null; data: CharData; px: PersonExtras; oldOc: string };
+const PX_FIELDS: { key: keyof PersonExtras; label: string }[] = [
+  { key: "ach", label: "Thành tích khoa cử" },
+  { key: "dow", label: "Của hồi môn" },
+  { key: "fund", label: "Quỹ gia tộc" },
+  { key: "tax", label: "Thuế" },
+];
 
 function useIsAdmin(userId: string) {
   return useQuery({
@@ -58,9 +68,15 @@ function AdminPage() {
   const admin = useIsAdmin(user.id);
   const [season, setSeason] = useState<Season>(1);
   const [q, setQ] = useState("");
-  const [section, setSection] = useState<"nv" | "cay" | "anh" | "chu">("nv");
+  const [section, setSection] = useState<"nv" | "bang" | "cay" | "anh" | "chu">("nv");
   const [pwOpen, setPwOpen] = useState(false);
-  const [edit, setEdit] = useState<{ id: string | null; data: CharData } | null>(null);
+  const [edit, setEdit] = useState<Edit | null>(null);
+  const extras = useQuery({ queryKey: EXTRAS_KEY, staleTime: 30_000, queryFn: loadExtras });
+  const openEdit = (id: string | null, data: CharData) => {
+    const oc = String(data["oc"] ?? "");
+    const sx = extras.data?.[String(season)];
+    setEdit({ id, data, oldOc: oc, px: sx && oc ? readPerson(sx, oc, String(data["pos"] ?? "")) : EMPTY_PERSON });
+  };
 
   const rows = useQuery({
     queryKey: ["characters", season],
@@ -75,8 +91,17 @@ function AdminPage() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["characters", season] });
 
   const save = useMutation({
-    mutationFn: async (e: { id: string | null; data: CharData }) => {
+    mutationFn: async (e: Edit) => {
       const data = cleanData(e.data) as NonNullable<Json>;
+      if (extras.data) {
+        const sx = extras.data[String(season)] ?? {};
+        const next = applyPerson(sx, season, e.oldOc, e.data, e.px);
+        if (JSON.stringify(next) !== JSON.stringify(sx)) {
+          const all = { ...extras.data, [String(season)]: next };
+          await saveExtras(all);
+          qc.setQueryData(EXTRAS_KEY, all);
+        }
+      }
       if (e.id) {
         const { error } = await supabase.from("characters").update({ data, updated_at: new Date().toISOString() }).eq("id", e.id);
         if (error) throw error;
@@ -161,11 +186,12 @@ function AdminPage() {
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
         <nav className="flex flex-wrap gap-2 border-b pb-3" aria-label="Mục quản trị">
-          {([["nv", "Tộc nhân theo mùa"], ["cay", "Cây gia phả & ảnh"], ["anh", "Hình ảnh trong các tab"], ["chu", "Chữ trên trang"]] as const).map(([k, l]) => (
+          {([["nv", "Tộc nhân theo mùa"], ["bang", "Khoa cử · Tài chính · Kinh thương"], ["cay", "Cây gia phả & ảnh"], ["anh", "Hình ảnh trong các tab"], ["chu", "Chữ trên trang"]] as const).map(([k, l]) => (
             <Button key={k} variant={section === k ? "default" : "ghost"} onClick={() => setSection(k)}>{l}</Button>
           ))}
         </nav>
         {section === "cay" && <TreeEditor />}
+        {section === "bang" && <ExtrasEditor />}
         {section === "chu" && <TextEditor />}
         {section === "anh" && <GalleryEditor />}
         {section === "nv" && (<>
@@ -177,7 +203,7 @@ function AdminPage() {
           ))}
           <Input className="max-w-xs" placeholder="Tìm tên, vị trí…" value={q} onChange={(e) => setQ(e.target.value)} />
           {(rows.data?.length ?? 0) > 0 && (
-            <Button className="ml-auto" onClick={() => setEdit({ id: null, data: {} })}>+ Thêm nhân vật</Button>
+            <Button className="ml-auto" onClick={() => openEdit(null, {})}>+ Thêm nhân vật</Button>
           )}
         </div>
 
@@ -212,7 +238,7 @@ function AdminPage() {
                     <td className="p-2">{r.data["pos"] ?? ""}</td>
                     <td className="p-2">{r.data[season === 1 ? "vien" : "ph"] ?? ""}</td>
                     <td className="whitespace-nowrap p-2 text-right">
-                      <Button size="sm" variant="outline" onClick={() => setEdit({ id: r.id, data: { ...r.data } })}>Sửa</Button>{" "}
+                      <Button size="sm" variant="outline" onClick={() => openEdit(r.id, { ...r.data })}>Sửa</Button>{" "}
                       <Button size="sm" variant="ghost" className="text-destructive"
                         onClick={() => { if (confirm(`Xoá ${r.data["oc"] ?? "nhân vật này"}?`)) del.mutate(r.id); }}>Xoá</Button>
                     </td>
@@ -242,6 +268,29 @@ function AdminPage() {
                       onChange={(e) => setEdit({ ...edit, data: { ...edit.data, [f.key]: e.target.value } })} />
                   )}
                 </div>
+              ))}
+              <p className="border-t pt-3 text-sm font-medium sm:col-span-2">Khoa cử và tài chính</p>
+              <div className="space-y-1">
+                <Label htmlFor="px-exam">Khảo thí</Label>
+                <select id="px-exam" className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={edit.px.exam}
+                  onChange={(e) => setEdit({ ...edit, px: { ...edit.px, exam: e.target.value } })}>
+                  <option value="">Không có trong danh sách</option>
+                  {EXAM_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
+                </select>
+              </div>
+              {PX_FIELDS.map((f) => (
+                <div key={f.key} className="space-y-1">
+                  <Label htmlFor={`px-${f.key}`}>{f.label}</Label>
+                  <Input id={`px-${f.key}`} value={edit.px[f.key]}
+                    onChange={(e) => setEdit({ ...edit, px: { ...edit.px, [f.key]: e.target.value } })} />
+                </div>
+              ))}
+              {([["dowPaid", "Đã chuyển tiền hồi môn"], ["taxPaid", "Đã chuyển tiền thuế"]] as const).map(([k, l]) => (
+                <label key={k} className="flex items-center gap-2 text-sm">
+                  <Checkbox checked={!!edit.px[k]}
+                    onCheckedChange={(c) => setEdit({ ...edit, px: { ...edit.px, [k]: c ? PAID : "" } })} />
+                  {l}
+                </label>
               ))}
               {season === 2 && (
                 <label className="flex items-center gap-2 text-sm sm:col-span-2">

@@ -1,5 +1,5 @@
 # Roadmap
 
-- [x] Fix "Đăng nhập quản trị" button in `public/thinh-gia.html` (`target="_top"` breaks inside preview iframe) to navigate smoothly via parent `postMessage` + `target="_parent"` fallback into `/quan-tri`.
-- [x] Remove serial auth/data waterfall in `/quan-tri` and auto-redirect already-signed-in users on `/auth` to `/quan-tri` so entering the admin panel is fast and never stalls.
-- [x] Verify in Playwright (including iframe click from `/`, login, all 3 admin tabs, and timing) that clicking "Đăng nhập quản trị" opens the admin view cleanly with zero errors.
+- [x] Make Season 1 exam (khảo thí), dowry, tax, trade (kinh thương) tables and exam achievements editable in admin, per table and per person.
+- [x] Add the same tables (dowry, tax, exam list, trade) to Season 2 on the public page, empty at first, editable in admin; add biography field for Season 2.
+- [x] Verify in the browser: saving a new person into the family tree, editing a person's finance, and the Season 2 tables showing on the page.

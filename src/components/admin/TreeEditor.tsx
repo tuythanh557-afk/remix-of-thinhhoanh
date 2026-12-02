@@ -143,7 +143,7 @@ export function TreeEditor() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <Input className="max-w-xs" placeholder="Tìm tên trong cây…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <Button onClick={() => setEdit({ node: { id: crypto.randomUUID(), name: "", seasons: [], partners: [], children: [], profiles: [], note: "" }, parentId: model.root.id, isNew: true })}>+ Thêm người</Button>
+        <Button onClick={() => setEdit({ node: { id: crypto.randomUUID(), name: "", seasons: [1, 2], partners: [], children: [], profiles: [], note: "" }, parentId: model.root.id, isNew: true })}>+ Thêm người</Button>
         <span className="text-sm text-muted-foreground">{rows.length} người trong cây</span>
       </div>
       <div className="rounded-xl border bg-card">
@@ -161,7 +161,7 @@ export function TreeEditor() {
             </div>
             <div className="flex shrink-0 gap-1">
               <Button size="sm" variant="outline" onClick={() => setEdit({ node: structuredClone({ ...n, children: [] }), parentId: findParent(model.root, n.id)?.id ?? null, isNew: false, ...(n.photoPath ? { oldPhotoPath: n.photoPath } : {}) })}>Sửa</Button>
-              <Button size="sm" variant="outline" onClick={() => setEdit({ node: { id: `${crypto.randomUUID()}`, name: "", generation: (n.generation ?? 0) + 1, seasons: [], partners: [], children: [], profiles: [], note: "" }, parentId: n.id, isNew: true })}>+ Con</Button>
+              <Button size="sm" variant="outline" onClick={() => setEdit({ node: { id: `${crypto.randomUUID()}`, name: "", generation: (n.generation ?? 0) + 1, seasons: n.seasons.length ? [...n.seasons] : [1, 2], partners: [], children: [], profiles: [], note: "" }, parentId: n.id, isNew: true })}>+ Con</Button>
               {n.id !== model.root.id && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => del(n)}>Xoá</Button>}
             </div>
           </div>

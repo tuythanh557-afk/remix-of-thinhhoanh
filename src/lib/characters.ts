@@ -15,7 +15,7 @@ export const FIELDS: Record<Season, { key: string; label: string; long?: boolean
     { key: "flag", label: "Vai vế" },
     { key: "info", label: "Chức vụ" },
     { key: "home", label: "Nơi ngụ", long: true },
-    { key: "story", label: "Kịch bản", long: true },
+    { key: "story", label: "Kịch bản / tiểu sử", long: true },
   ],
   2: [
     { key: "oc", label: "Tên OC" },
@@ -28,6 +28,7 @@ export const FIELDS: Record<Season, { key: string; label: string; long?: boolean
     { key: "ph", label: "Phòng" },
     { key: "info", label: "Chức vụ" },
     { key: "home", label: "Nơi ngụ", long: true },
+    { key: "story", label: "Kịch bản / tiểu sử", long: true },
   ],
 };
 

@@ -1,20 +1,5 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1796218019854,
-      "tag": "0000_admin_characters",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1796218620894,
-      "tag": "0001_site_content_and_photos",
-      "breakpoints": true
-    }
-  ]
+  "entries": []
 }

@@ -13,7 +13,12 @@ export function TextEditor() {
   const frame = useRef<HTMLIFrameElement>(null);
   const [on, setOn] = useState(false);
   const [key, setKey] = useState(0);
-  const texts = useQuery({ queryKey: ["content", "texts"], queryFn: async () => (await loadContent<Texts>("texts")) ?? {} });
+  const [loaded, setLoaded] = useState(false);
+  const texts = useQuery({
+    queryKey: ["content", "texts"],
+    staleTime: 30_000,
+    queryFn: async () => (await loadContent<Texts>("texts")) ?? {},
+  });
 
   const save = useMutation({
     mutationFn: saveContent.bind(null, "texts"),
@@ -44,13 +49,28 @@ export function TextEditor() {
       <div className="rounded-xl border bg-card p-4 text-sm">
         <p>Bấm <b>Bật sửa chữ</b>, rồi bấm thẳng vào bất kỳ dòng chữ nào trên trang bên dưới để gõ lại. Chữ trên nút hoặc tab: bấm đúp để sửa. Xong thì bấm <b>Lưu thay đổi</b>.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button variant={on ? "secondary" : "default"} onClick={toggle}>{on ? "Tắt sửa chữ" : "Bật sửa chữ"}</Button>
+          <Button variant={on ? "secondary" : "default"} disabled={!loaded} onClick={toggle}>
+            {!loaded ? "Đang tải trang…" : on ? "Tắt sửa chữ" : "Bật sửa chữ"}
+          </Button>
           <Button onClick={collect} disabled={!on || save.isPending}>Lưu thay đổi</Button>
-          <Button variant="outline" onClick={() => { setOn(false); setKey((k) => k + 1); }}>Bỏ thay đổi chưa lưu</Button>
+          <Button variant="outline" onClick={() => { setOn(false); setLoaded(false); setKey((k) => k + 1); }}>Bỏ thay đổi chưa lưu</Button>
         </div>
       </div>
-      <iframe key={key} ref={frame} src="/thinh-gia.html#gioi-thieu" title="Trang chính để sửa chữ"
-        className="h-[75vh] w-full rounded-xl border bg-white" />
+      <div className="relative">
+        {!loaded && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl border bg-background/80">
+            <p className="text-sm text-muted-foreground">Đang tải trang chính…</p>
+          </div>
+        )}
+        <iframe
+          key={key}
+          ref={frame}
+          src="/thinh-gia.html#gioi-thieu"
+          title="Trang chính để sửa chữ"
+          onLoad={() => setLoaded(true)}
+          className="h-[75vh] w-full rounded-xl border bg-white"
+        />
+      </div>
       <div className="rounded-xl border bg-card p-4">
         <h2 className="font-semibold">Chữ đã thay ({entries.length})</h2>
         {entries.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Chưa sửa chữ nào.</p> : (

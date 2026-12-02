@@ -32,7 +32,11 @@ type Edit = { node: TreeNode; parentId: string | null; isNew: boolean; oldPhotoP
 
 export function TreeEditor() {
   const qc = useQueryClient();
-  const tree = useQuery({ queryKey: ["content", "tree"], queryFn: () => loadContent<TreeModel>("tree") });
+  const tree = useQuery({
+    queryKey: ["content", "tree"],
+    staleTime: 30_000,
+    queryFn: () => loadContent<TreeModel>("tree"),
+  });
   const [edit, setEdit] = useState<Edit | null>(null);
   const [uploading, setUploading] = useState(false);
   const [q, setQ] = useState("");
@@ -52,6 +56,13 @@ export function TreeEditor() {
     onError: () => toast.error("Không nạp được cây gốc."),
   });
 
+  if (tree.isError)
+    return (
+      <div className="rounded-xl border bg-card p-6 text-center">
+        <p>Không tải được dữ liệu cây gia phả.</p>
+        <Button className="mt-3" variant="outline" onClick={() => void tree.refetch()}>Thử lại</Button>
+      </div>
+    );
   if (tree.isPending) return <p className="text-muted-foreground">Đang tải…</p>;
   if (!tree.data?.root)
     return (

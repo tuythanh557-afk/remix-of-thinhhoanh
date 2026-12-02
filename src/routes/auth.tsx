@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,14 +27,29 @@ function AuthPage() {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getSession().then(async ({ data }) => {
+      if (!active || !data.session) return;
+      const { data: u } = await supabase.auth.getUser();
+      if (active && u.user) void navigate({ to: "/quan-tri", replace: true });
+    });
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setMsg(null);
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (error) {
+      setBusy(false);
+      return setMsg("Sai email hoặc mật khẩu.");
+    }
+    await navigate({ to: "/quan-tri", replace: true });
     setBusy(false);
-    if (error) return setMsg("Sai email hoặc mật khẩu.");
-    navigate({ to: "/quan-tri" });
   }
 
   return (
@@ -53,7 +68,7 @@ function AuthPage() {
           <Input id="pw" type="password" autoComplete="current-password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         {msg && <p className="text-sm text-destructive">{msg}</p>}
-        <Button type="submit" className="w-full" disabled={busy}>Đăng nhập</Button>
+        <Button type="submit" className="w-full" disabled={busy}>{busy ? "Đang đăng nhập…" : "Đăng nhập"}</Button>
         <Link to="/" className="block text-center text-sm text-muted-foreground">← Về trang chính</Link>
       </form>
     </div>

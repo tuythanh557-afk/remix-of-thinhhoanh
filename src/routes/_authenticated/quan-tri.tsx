@@ -28,27 +28,33 @@ export const Route = createFileRoute("/_authenticated/quan-tri")({
       { name: "robots", content: "noindex" },
     ],
   }),
+  pendingComponent: () => (
+    <div className="flex min-h-screen items-center justify-center bg-background">
+      <p className="text-sm text-muted-foreground">Đang mở trang quản trị…</p>
+    </div>
+  ),
   component: AdminPage,
 });
 
 type Row = { id: string; season: number; sort: number; data: CharData };
 
-function useIsAdmin() {
+function useIsAdmin(userId: string) {
   return useQuery({
-    queryKey: ["is-admin"],
+    queryKey: ["is-admin", userId],
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) return false;
-      const { data } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id).eq("role", "admin");
+      const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin");
+      if (error) throw error;
       return (data?.length ?? 0) > 0;
     },
   });
 }
 
 function AdminPage() {
+  const { user } = Route.useRouteContext();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const admin = useIsAdmin();
+  const admin = useIsAdmin(user.id);
   const [season, setSeason] = useState<Season>(1);
   const [q, setQ] = useState("");
   const [section, setSection] = useState<"nv" | "cay" | "chu">("nv");
@@ -57,7 +63,7 @@ function AdminPage() {
 
   const rows = useQuery({
     queryKey: ["characters", season],
-    enabled: admin.data === true,
+    staleTime: 30_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("characters").select("*").eq("season", season).order("sort");
       if (error) throw error;
@@ -111,7 +117,18 @@ function AdminPage() {
     navigate({ to: "/auth", replace: true });
   }
 
-  if (admin.isPending) return <p className="p-8 text-muted-foreground">Đang tải…</p>;
+  if (admin.isPending) return <p className="p-8 text-muted-foreground">Đang tải trang quản trị…</p>;
+  if (admin.isError)
+    return (
+      <div className="mx-auto max-w-md p-8 text-center">
+        <h1 className="text-xl font-semibold">Không kiểm tra được quyền quản trị</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Kết nối tạm gián đoạn, vui lòng thử lại.</p>
+        <div className="mt-4 flex justify-center gap-2">
+          <Button onClick={() => void admin.refetch()}>Thử lại</Button>
+          <Button variant="outline" asChild><Link to="/">Về trang chính</Link></Button>
+        </div>
+      </div>
+    );
   if (!admin.data)
     return (
       <div className="mx-auto max-w-md p-8 text-center">
@@ -162,7 +179,12 @@ function AdminPage() {
           )}
         </div>
 
-        {rows.isPending ? (
+        {rows.isError ? (
+          <div className="rounded-xl border bg-card p-6 text-center">
+            <p>Không tải được danh sách nhân vật.</p>
+            <Button className="mt-3" variant="outline" onClick={() => void rows.refetch()}>Thử lại</Button>
+          </div>
+        ) : rows.isPending ? (
           <p className="text-muted-foreground">Đang tải…</p>
         ) : rows.data && rows.data.length === 0 ? (
           <div className="rounded-xl border bg-card p-6 text-center">

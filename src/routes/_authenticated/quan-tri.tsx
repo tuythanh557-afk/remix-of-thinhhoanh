@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { FIELDS, cleanData, type CharData, type Season } from "@/lib/characters";
 import type { Json } from "@/integrations/supabase/types";
 import { TreeEditor } from "@/components/admin/TreeEditor";
+import { GalleryEditor } from "@/components/admin/GalleryEditor";
 import { TextEditor } from "@/components/admin/TextEditor";
 import { PasswordDialog } from "@/components/admin/PasswordDialog";
 
@@ -57,7 +58,7 @@ function AdminPage() {
   const admin = useIsAdmin(user.id);
   const [season, setSeason] = useState<Season>(1);
   const [q, setQ] = useState("");
-  const [section, setSection] = useState<"nv" | "cay" | "chu">("nv");
+  const [section, setSection] = useState<"nv" | "cay" | "anh" | "chu">("nv");
   const [pwOpen, setPwOpen] = useState(false);
   const [edit, setEdit] = useState<{ id: string | null; data: CharData } | null>(null);
 
@@ -160,12 +161,13 @@ function AdminPage() {
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
         <nav className="flex flex-wrap gap-2 border-b pb-3" aria-label="Mục quản trị">
-          {([["nv", "Tộc nhân theo mùa"], ["cay", "Cây gia phả & ảnh"], ["chu", "Chữ trên trang"]] as const).map(([k, l]) => (
+          {([["nv", "Tộc nhân theo mùa"], ["cay", "Cây gia phả & ảnh"], ["anh", "Hình ảnh trong các tab"], ["chu", "Chữ trên trang"]] as const).map(([k, l]) => (
             <Button key={k} variant={section === k ? "default" : "ghost"} onClick={() => setSection(k)}>{l}</Button>
           ))}
         </nav>
         {section === "cay" && <TreeEditor />}
         {section === "chu" && <TextEditor />}
+        {section === "anh" && <GalleryEditor />}
         {section === "nv" && (<>
         <div className="flex flex-wrap items-center gap-2">
           {([1, 2] as Season[]).map((s) => (

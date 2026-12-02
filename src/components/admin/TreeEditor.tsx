@@ -143,6 +143,7 @@ export function TreeEditor() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <Input className="max-w-xs" placeholder="Tìm tên trong cây…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Button onClick={() => setEdit({ node: { id: crypto.randomUUID(), name: "", seasons: [], partners: [], children: [], profiles: [], note: "" }, parentId: model.root.id, isNew: true })}>+ Thêm người</Button>
         <span className="text-sm text-muted-foreground">{rows.length} người trong cây</span>
       </div>
       <div className="rounded-xl border bg-card">

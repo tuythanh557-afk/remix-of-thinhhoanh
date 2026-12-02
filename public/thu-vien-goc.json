@@ -1,0 +1,88 @@
+{
+ "m1gal": [
+  {
+   "src": "/anh-goc/m1gal-0.webp",
+   "name": "Huỳnh Ninh Dạ",
+   "sub": "Bạch Y Công Khanh Bảng · Thám Hoa",
+   "alt": "Kim bảng Huỳnh Ninh Dạ – Thám Hoa"
+  },
+  {
+   "src": "/anh-goc/m1gal-1.webp",
+   "name": "Thịnh Hoằng",
+   "sub": "Bạch Y Công Khanh Bảng · Tiến Sĩ Xuất Thân",
+   "alt": "Kim bảng Thịnh Hoằng – Tiến Sĩ Xuất Thân"
+  },
+  {
+   "src": "/anh-goc/m1gal-2.webp",
+   "name": "Thịnh Hiểu Yên",
+   "sub": "Bạch Y Công Khanh Bảng · Đồng Tiến Sĩ Xuất Thân",
+   "alt": "Kim bảng Thịnh Hiểu Yên – Đồng Tiến Sĩ Xuất Thân"
+  },
+  {
+   "src": "/anh-goc/m1gal-3.webp",
+   "name": "Thịnh Tuyên",
+   "sub": "Bạch Y Công Khanh Bảng · Đồng Tiến Sĩ Xuất Thân",
+   "alt": "Kim bảng Thịnh Tuyên – Đồng Tiến Sĩ Xuất Thân"
+  },
+  {
+   "src": "/anh-goc/m1gal-4.webp",
+   "name": "Thịnh Hoành",
+   "sub": "Long Hổ Bảng · Đệ Thất",
+   "alt": "Kim bảng Thịnh Hoành – Đệ Thất"
+  },
+  {
+   "src": "/anh-goc/m1gal-5.webp",
+   "name": "Thịnh Đình Ngạn",
+   "sub": "Long Hổ Bảng · Đệ Bát",
+   "alt": "Kim bảng Thịnh Đình Ngạn – Đệ Bát"
+  }
+ ],
+ "m1vt": [
+  {
+   "src": "/anh-goc/m1vt-0.webp",
+   "name": "Thịnh Minh Châu",
+   "sub": "Văn Tuệ Đế Cơ",
+   "rows": [
+    [
+     "Tuế",
+     "3"
+    ],
+    [
+     "Thân phận",
+     "Thịnh gia Chính viện Đại tiểu thư Đời năm"
+    ],
+    [
+     "Ngụ",
+     "Thịnh phủ, quận Hưng Hoá, Kinh đô Trường An"
+    ]
+   ],
+   "alt": "Thẻ nhân vật Thịnh Minh Châu – Văn Tuệ Đế Cơ"
+  }
+ ],
+ "m2gal": [
+  {
+   "src": "/anh-goc/m2gal-0.webp",
+   "name": "Thịnh Nguyên Bảo",
+   "sub": "Đệ Nhất Giáp Đệ Tam Danh: Thám Hoa",
+   "alt": "Bảng vàng Thịnh Nguyên Bảo – Thám Hoa"
+  },
+  {
+   "src": "/anh-goc/m2gal-1.webp",
+   "name": "Thịnh Nguyên Từ Thạch",
+   "sub": "Đệ Nhị Giáp: Tiến Sĩ Xuất Thân",
+   "alt": "Bảng vàng Thịnh Nguyên Từ Thạch – Tiến Sĩ Xuất Thân"
+  },
+  {
+   "src": "/anh-goc/m2gal-2.webp",
+   "name": "Hầu Nguyên Anh",
+   "sub": "Đệ Tam Giáp: Đồng Tiến Sĩ Xuất Thân",
+   "alt": "Bảng vàng Hầu Nguyên Anh – Đồng Tiến Sĩ Xuất Thân"
+  },
+  {
+   "src": "/anh-goc/m2gal-3.webp",
+   "name": "Thịnh Thanh Quân",
+   "sub": "Đệ Tam Giáp: Đồng Tiến Sĩ Xuất Thân",
+   "alt": "Bảng vàng Thịnh Thanh Quân – Đồng Tiến Sĩ Xuất Thân"
+  }
+ ]
+}
